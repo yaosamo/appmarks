@@ -7,6 +7,7 @@ struct Style: Codable, Equatable {
     var alwaysDark = false
 
     /// How far snapped bubbles sit from the window's edge.
+    var switcherOffsetX = 8.0
     var switcherHeight = 32.0
     var switcherSpacing = 6.0
     var switcherCornerRadius = 5.0
@@ -16,7 +17,7 @@ struct Style: Codable, Equatable {
     var switcherShowIcon = true
 
     var captureWidth = 360.0
-    var refreshInterval = 5.0
+    var refreshInterval = 30.0
 
     /// Overlays whatever keys the JSON carries onto the defaults, so a partial or older paste still loads.
     static func decode(_ data: Data) -> Style? {
@@ -133,12 +134,13 @@ private struct SettingsView: View {
             SliderRow("Spacing", $settings.style.switcherSpacing, 0...30)
             SliderRow("Corner radius", $settings.style.switcherCornerRadius, 0...20)
             SliderRow("Hover size", $settings.style.switcherHoverSize, 40...400, unit: "px")
+            SliderRow("Gap from window", $settings.style.switcherOffsetX, -200...400)
             Toggle("Background", isOn: $settings.style.switcherBackground)
             Toggle("App icon", isOn: $settings.style.switcherShowIcon)
         }
         Section("Capture") {
             SliderRow("Resolution", $settings.style.captureWidth, 120...1200, step: 20, unit: "px")
-            SliderRow("Refresh every", $settings.style.refreshInterval, 0.5...10, step: 0.5, digits: 1, unit: "s")
+            SliderRow("Refresh every", $settings.style.refreshInterval, 0.5...60, step: 0.5, digits: 1, unit: "s")
         }
     }
 }
