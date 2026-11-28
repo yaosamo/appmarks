@@ -59,7 +59,7 @@ enum WindowIDs {
     #endif
 }
 
-private extension CGRect {
+extension CGRect {
     func isClose(to other: CGRect) -> Bool {
         abs(minX - other.minX) <= 2 && abs(minY - other.minY) <= 2
             && abs(width - other.width) <= 2 && abs(height - other.height) <= 2
@@ -80,6 +80,16 @@ extension AXUIElement {
     var title: String? { copy(kAXTitleAttribute) as? String }
     var subrole: String? { copy(kAXSubroleAttribute) as? String }
     var isMinimized: Bool { copy(kAXMinimizedAttribute) as? Bool ?? false }
+    var role: String? { copy(kAXRoleAttribute) as? String }
+
+    /// The titles in the window's tab bar, or nil without one. AppKit hangs the bar on the selected tab's
+    /// window only; every other tab is a separate window with no bar.
+    var tabTitles: [String]? {
+        guard let children = copy(kAXChildrenAttribute) as? [AXUIElement],
+              let bar = children.first(where: { $0.role == kAXTabGroupRole }) else { return nil }
+        let tabs = bar.copy(kAXTabsAttribute) as? [AXUIElement] ?? bar.copy(kAXChildrenAttribute) as? [AXUIElement] ?? []
+        return tabs.compactMap(\.title)
+    }
 
     var focusedWindow: AXUIElement? {
         guard let value = copy(kAXFocusedWindowAttribute), CFGetTypeID(value) == AXUIElementGetTypeID() else { return nil }

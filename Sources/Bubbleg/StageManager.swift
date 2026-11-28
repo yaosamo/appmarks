@@ -193,10 +193,11 @@ final class StageManager {
             for pid in pids {
                 let observer = observers[pid] ?? Self.observe(pid, refcon: refcon)
                 if observers[pid] == nil { added[pid] = observer }
-                let elements = AXUIElementCreateApplication(pid).windows.filter { element in
-                    guard element.subrole == kAXStandardWindowSubrole, let frame = element.frame else { return false }
-                    return frame.width >= 120 && frame.height >= 80
-                }
+                let elements = Self.withoutBackgroundTabs(AXUIElementCreateApplication(pid).windows.compactMap { element in
+                    guard element.subrole == kAXStandardWindowSubrole, let frame = element.frame,
+                          frame.width >= 120, frame.height >= 80 else { return nil }
+                    return (element, frame)
+                })
                 let mine = known.filter { $0.pid == pid }.map { (id: $0.id, element: $0.element) }
                 for (element, id) in zip(elements, WindowIDs.resolve(elements, pid: pid, known: mine)) {
                     guard let id else { continue }
@@ -216,6 +217,31 @@ final class StageManager {
                 }
             }
         }
+    }
+
+    /// Each tab of a tabbed window (Ghostty's, Finder's, Safari's…) is a window of its own. AX lists only the
+    /// selected tab while the window is on screen, but every tab once it is minimized, so one window turned
+    /// into a bubble per tab. A background tab has no tab bar and is named in the selected tab's bar. It
+    /// usually sits exactly under the selected tab, but keeps its old frame when the window moved and was
+    /// then minimized, so two minimized windows count as one group by title alone. Each title in a bar
+    /// accounts for one tab, so a same-named window elsewhere stays.
+    private nonisolated static func withoutBackgroundTabs(_ windows: [(element: AXUIElement, frame: CGRect)]) -> [AXUIElement] {
+        let read = windows.map { (element: $0.element, frame: $0.frame, tabs: $0.element.tabTitles, title: $0.element.title) }
+        var bars = read.compactMap { window -> (frame: CGRect, minimized: Bool, titles: [String])? in
+            guard var titles = window.tabs else { return nil }
+            if let own = window.title, let index = titles.firstIndex(of: own) { titles.remove(at: index) }
+            return (window.frame, window.element.isMinimized, titles)
+        }
+        guard !bars.isEmpty else { return windows.map(\.element) }
+        return read.filter { window in
+            guard window.tabs == nil, let title = window.title else { return true }
+            let minimized = window.element.isMinimized
+            guard let bar = bars.indices.first(where: { bars[$0].titles.contains(title) && bars[$0].frame.isClose(to: window.frame) })
+                    ?? bars.indices.first(where: { bars[$0].titles.contains(title) && bars[$0].minimized && minimized })
+            else { return true }
+            bars[bar].titles.remove(at: bars[bar].titles.firstIndex(of: title)!)
+            return false
+        }.map(\.element)
     }
 
     private func apply(seen: [SeenWindow], gone: Set<CGWindowID>, live: Set<pid_t>, added: [pid_t: AXObserver], newlyWatched: [CGWindowID]) {
