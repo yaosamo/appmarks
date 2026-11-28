@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Bubbleg – Changelog</title>
+  <meta name="description" content="What changed in each version of Bubbleg." />
+  <link rel="canonical" href="https://bubbleg.yaosamo.com/changelog" />
+  <link rel="icon" href="icon.png" type="image/png" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <style>
+    :root {
+      --ground: #FFFFFF;
+      --ink: #191C22;
+      --quiet: #5E6573;
+      --line: rgba(25, 28, 34, 0.12);
+      --rounded: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, sans-serif;
+      color-scheme: light dark;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --ground: #14171D;
+        --ink: #ECEEF2;
+        --quiet: #9199A8;
+        --line: rgba(236, 238, 242, 0.12);
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--ground);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
+      font-size: 17px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    main { max-width: 640px; margin: 0 auto; padding: 56px 16px 80px; }
+    .home { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-family: var(--rounded); font-weight: 600; }
+    .home img { width: 32px; height: 32px; }
+    h1 { font-family: var(--rounded); font-size: 34px; line-height: 1.15; letter-spacing: -0.01em; margin: 40px 0 8px; }
+    h2 { font-family: var(--rounded); font-size: 20px; margin: 36px 0 6px; }
+    p, li { color: var(--quiet); }
+    strong { color: var(--ink); font-weight: 600; }
+    a { color: inherit; }
+    code { font-size: 15px; }
+    h2 small { font-family: -apple-system, BlinkMacSystemFont, sans-serif; font-size: 14px; font-weight: 400; color: var(--quiet); margin-left: 8px; }
+    ul { padding-left: 20px; margin: 4px 0; }
+    footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--line); font-size: 15px; color: var(--quiet); }
+  </style>
+</head>
+<body>
+  <main>
+    <a class="home" href="/"><img src="icon.png" alt="" />Bubbleg</a>
+    <h1>Changelog</h1>
+
+    <h2>1.0.2 <small>Nov 27, 2026</small></h2>
+    <ul><li>Bubbles hide while a window is in full screen, so they stay off your videos.</li></ul>
+
+    <h2>1.0.1 <small>Nov 27, 2026</small></h2>
+    <ul><li>A tabbed window shows one bubble, not one per tab.</li></ul>
+
+    <h2>1.0 <small>Nov 20, 2026</small></h2>
+    <ul>
+      <li>Snap the bubbles onto the active window's side; they follow it and tuck into a thin line when there's no room.</li>
+      <li>Progress bars for file copies, downloads and AirDrop.</li>
+      <li>Previews refresh every 30 seconds by default.</li>
+    </ul>
+
+    <h2>0.1.2 <small>Oct 25, 2026</small></h2>
+    <ul><li>Bubbles glide smoothly after a dragged window, without stalling on slow apps.</li></ul>
+
+    <h2>0.1.1 <small>Oct 22, 2026</small></h2>
+    <ul><li>The permissions window stays above other windows, System Settings included.</li></ul>
+
+    <footer>Bubbleg is designed by <a href="https://yaosamo.com">Yaosamo</a>.</footer>
+  </main>
+</body>
+</html>

@@ -81,6 +81,9 @@ extension AXUIElement {
     var subrole: String? { copy(kAXSubroleAttribute) as? String }
     var isMinimized: Bool { copy(kAXMinimizedAttribute) as? Bool ?? false }
     var role: String? { copy(kAXRoleAttribute) as? String }
+    /// Not in the AX headers, but AppKit sets it on every window in native full screen, and browsers'
+    /// full-screen video is one.
+    var isFullScreen: Bool { copy("AXFullScreen") as? Bool ?? false }
 
     /// The titles in the window's tab bar, or nil without one. AppKit hangs the bar on the selected tab's
     /// window only; every other tab is a separate window with no bar.

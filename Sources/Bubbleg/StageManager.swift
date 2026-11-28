@@ -44,6 +44,8 @@ final class StageManager {
     private var subscriptions: Set<AnyCancellable> = []
     /// The active window, which the bubbles ring and snap onto.
     private var focused: CGWindowID?
+    /// The active window fills the screen in full screen (a video, most often): the bubbles stay out of its way.
+    private var focusedIsFullScreen = false
     /// Windows in the order Bubbleg first saw them, which is the bubbles' fixed order.
     private var openingOrder: [CGWindowID] = []
     private lazy var widget = WidgetPanel(onSelect: { [weak self] id in self?.focus(id) },
@@ -64,10 +66,13 @@ final class StageManager {
         // A hung app must not stall the sync.
         AXUIElementSetMessagingTimeout(AXUIElementCreateSystemWide(), 0.25)
         let center = NSWorkspace.shared.notificationCenter
-        center.addObserver(forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: .main) { [weak self] _ in
-            MainActor.assumeIsolated {
-                self?.updateWidget()
-                self?.scheduleUpdate()
+        // Entering or leaving full screen moves to its own Space without activating another app.
+        for name in [NSWorkspace.didActivateApplicationNotification, NSWorkspace.activeSpaceDidChangeNotification] {
+            center.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated {
+                    self?.updateWidget()
+                    self?.scheduleUpdate()
+                }
             }
         }
         for name in [NSWorkspace.didLaunchApplicationNotification, NSWorkspace.didTerminateApplicationNotification,
@@ -129,13 +134,15 @@ final class StageManager {
         let pid = app.processIdentifier
         let known = windows.values.filter { $0.pid == pid }.map { (id: $0.id, element: $0.element) }
         focusQueue.async { [weak self] in
-            let id = AXUIElementCreateApplication(pid).focusedWindow
-                .flatMap { WindowIDs.resolve([$0], pid: pid, known: known)[0] }
+            let window = AXUIElementCreateApplication(pid).focusedWindow
+            let id = window.flatMap { WindowIDs.resolve([$0], pid: pid, known: known)[0] }
+            let fullScreen = window?.isFullScreen ?? false
             DispatchQueue.main.async {
                 MainActor.assumeIsolated {
                     guard let self else { return }
                     self.lookingUpFocus = false
                     self.focused = id
+                    self.focusedIsFullScreen = fullScreen
                     self.showWidget()
                     if self.lookUpFocusAgain {
                         self.lookUpFocusAgain = false
@@ -148,7 +155,7 @@ final class StageManager {
 
     private func showWidget() {
         let style = Settings.shared.style
-        guard isActive, style.showSwitcher else { return widget.orderOut(nil) }
+        guard isActive, style.showSwitcher, !focusedIsFullScreen else { return widget.orderOut(nil) }
         let items = openingOrder.compactMap { windows[$0] }.filter(\.present).map {
             SwitcherItem(id: $0.id, title: $0.title, icon: appInfo($0.pid).icon, thumbnail: $0.thumbnail,
                          isFocused: $0.id == focused, isMinimized: $0.minimized)
